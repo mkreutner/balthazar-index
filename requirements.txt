@@ -1,0 +1,13 @@
+Pillow
+django
+django-environ
+django-jazzmin
+django-money
+django-countries
+django-import-export
+psycopg2-binary
+httpx
+beautifulsoup4
+lxml
+celery
+redis

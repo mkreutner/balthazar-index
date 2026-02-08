@@ -1,0 +1,56 @@
+services:
+  db:
+    image: postgres:15
+    container_name: scraper_db
+    hostname: scraper_db
+    restart: no
+    env_file: .env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7
+    container_name: scraper_redis
+    hostname: scraper_redis
+    restart: no
+    ports:
+      - "6379:6379"
+
+  web:
+    build:
+      context: .
+      args:
+        - USER_UID=$(id -u)
+        - USER_GID=$(id -g)
+        - USERNAME=developer
+    container_name: scraper_web
+    hostname: scraper_web
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/code
+      - django_media:/code/media
+    ports:
+      - "8000:8000"
+    env_file: .env
+    depends_on:
+      - db
+      - redis
+
+  worker:
+    build: .
+    container_name: scraper_worker
+    hostname: scraper_worker
+    restart: no
+    command: celery -A core worker -l info
+    volumes:
+      - .:/code
+    env_file: .env
+    depends_on:
+      - redis
+      - db
+
+volumes:
+  postgres_data:
+  django_media:
